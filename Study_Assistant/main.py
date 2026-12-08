@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+import gradio as gr
 
 
 load_dotenv()
@@ -25,11 +26,24 @@ def study_assistant(question, persona):
         model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(
             system_instruction=system_prompt,
+            temperature=0.4,
+            max_output_tokens=1000
         ),
         contents=question
     )
     return response.text
 
-question = "What are LLMs?"
-personality = "Friendly"
-print(study_assistant(question, personality))
+
+demo = gr.Interface(
+    fn=study_assistant,
+    inputs=[
+        gr.Textbox(lines=4,placeholder="Ask a question...",label="Question"),
+        gr.Radio(choices=list(personalities.keys()),value="Friendly",label="Personality")
+    ],
+    outputs=gr.Textbox(lines=10, label="Response"),
+    title="Study Assistant",
+    description="Ask a question and get an answer from your AI study assistant with a chosen personality."
+)
+
+
+demo.launch(debug=True)
